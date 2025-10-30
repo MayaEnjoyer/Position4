@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Position4</title>
+    <style>
+        *{box-sizing:border-box}
+        html,body{margin:0}
+        :root{
+            --S:160px;
+            --step:calc(var(--S)/2);
+        }
+        .stage{
+            position:relative;
+            width:930px;
+            height:520px;
+            margin:24px auto;
+            border:2px solid #a47be4;
+            background:#fff;
+            overflow:hidden;
+        }
+        .box{ position:absolute; width:var(--S); height:var(--S); }
+    </style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+
+<script>
+    const css  = getComputedStyle(document.documentElement);
+    const S    = parseFloat(css.getPropertyValue('--S'));
+    const step = S/2;
+
+    const stage = document.getElementById('stage');
+    const W = stage.clientWidth;
+
+    const k = 3;
+    const period = 2*k;
+
+    const rightPad = 4;
+    const Ncap = Math.floor((W - rightPad - S) / step) + 1;
+
+    const Nreq = 99;
+
+    const yIdx = (i) => {
+        const v = i % period;
+        return v <= k ? v : 2*k - v;
+    };
+    const stepIsDown = (i) => yIdx(i+1) > yIdx(i);
+
+    let N = Math.min(Nreq, Ncap);
+
+    if (N >= 2 && !stepIsDown(N-2)) N -= 1;
+
+    const LIGHT  = '#C7E3EA';
+    const TEAL   = '#6F979B';
+    const PURPLE = '#523291';
+    const LIME   = '#B1D14F';
+    const base = [LIGHT, TEAL, PURPLE, LIME];
+
+    const pickColor = (i) => {
+        if (i === N - 2) return PURPLE;
+        if (i === N - 1) return TEAL;
+        return base[i % base.length];
+    };
+
+    for (let i = 0; i < N; i++) {
+        const left = Math.round(i * step);
+        const top  = Math.round(yIdx(i) * step);
+
+        const d = document.createElement('div');
+        d.className = 'box';
+        d.style.left = left + 'px';
+        d.style.top  = top  + 'px';
+        d.style.background = pickColor(i);
+        d.style.zIndex = 100 + i;
+        stage.appendChild(d);
+    }
+</script>
+</body>
+</html>
